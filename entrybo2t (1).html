@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Template Form Generator</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+            
+            .panel {
+                padding: 15px;
+            }
+            
+            .template-controls {
+                flex-direction: column;
+            }
+            
+            .output-controls {
+                flex-direction: column;
+            }
+            
+            button {
+                width: 100%;
+                margin-bottom: 10px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+            }
+            
+            .app-title h1 {
+                font-size: 1.8rem;
+            }
+            
+            .app-title p {
+                font-size: 0.9rem;
+            }
+        }
+        
+        .panel {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            padding: 25px;
+            margin-bottom: 20px;
+            transition: transform 0.3s ease;
+        }
+        
+        .panel:hover {
+            transform: translateY(-5px);
+        }
+        
+        h1, h2, h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+        }
+        
+        h1 {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .template-controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        select, input, button, textarea {
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+        
+        select:focus, input:focus, textarea:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+        }
+        
+        select {
+            flex-grow: 1;
+            background-color: #f8f9fa;
+        }
+        
+        button {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        button.delete {
+            background-color: #e74c3c;
+        }
+        
+        button.delete:hover {
+            background-color: #c0392b;
+        }
+        
+        button.copy {
+            background-color: #2ecc71;
+        }
+        
+        button.copy:hover {
+            background-color: #27ae60;
+        }
+        
+        button.telegram {
+            background-color: #0088cc;
+        }
+        
+        button.telegram:hover {
+            background-color: #0077b5;
+        }
+        
+        .template-preview {
+            background-color: #f8f9fa;
+            border: 2px dashed #bdc3c7;
+            padding: 15px;
+            min-height: 200px;
+            white-space: pre-wrap;
+            font-family: 'Courier New', monospace;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            line-height: 1.8;
+        }
+        
+        .input-fields {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .input-group {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .input-group label {
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2c3e50;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .input-group label:before {
+            content: "•";
+            color: #3498db;
+            font-size: 20px;
+        }
+        
+        .input-group input {
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+        
+        .input-group input:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+        }
+        
+        .output-container {
+            margin-top: 20px;
+        }
+        
+        .output-box {
+            background-color: #f8f9fa;
+            border: 2px solid #3498db;
+            padding: 20px;
+            min-height: 300px;
+            white-space: pre-wrap;
+            font-family: 'Courier New', monospace;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            line-height: 1.8;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+        
+        .output-controls {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .template-form {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #eee;
+        }
+        
+        .template-form textarea {
+            width: 100%;
+            min-height: 150px;
+            margin-bottom: 10px;
+            font-family: 'Courier New', monospace;
+        }
+        
+        .telegram-config {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #f0f8ff;
+            border-radius: 8px;
+            border-left: 4px solid #0088cc;
+        }
+        
+        .telegram-config h3 {
+            margin-top: 0;
+            color: #0088cc;
+        }
+        
+        .icon {
+            font-size: 18px;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            background-color: #2ecc71;
+            color: white;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            z-index: 1000;
+            transform: translateX(150%);
+            transition: transform 0.3s ease;
+        }
+        
+        .notification.show {
+            transform: translateX(0);
+        }
+        
+        .notification.error {
+            background-color: #e74c3c;
+        }
+        
+        .app-title {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .app-title h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .app-title p {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 1.1rem;
+        }
+        
+        .instructions {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+        
+        .instructions h4 {
+            color: #856404;
+            margin-bottom: 10px;
+        }
+        
+        .instructions ol {
+            margin-left: 20px;
+        }
+        
+        .instructions li {
+            margin-bottom: 8px;
+        }
+        
+        .telegram-link {
+            display: inline-block;
+            background: #0088cc;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 5px;
+            text-decoration: none;
+            margin-top: 10px;
+        }
+        
+        .telegram-link:hover {
+            background: #0077b5;
+        }
+
+        /* NEW STYLES FOR OFFLINE QUEUE */
+        .offline-queue {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #fff3cd;
+            border-radius: 8px;
+            border-left: 4px solid #f39c12;
+        }
+        
+        .offline-queue h4 {
+            color: #856404;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .queue-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            margin: 5px 0;
+            background: white;
+            border-radius: 5px;
+            border-left: 3px solid #3498db;
+        }
+        
+        .queue-text {
+            flex-grow: 1;
+            font-size: 14px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        .queue-status {
+            font-size: 12px;
+            padding: 3px 8px;
+            border-radius: 10px;
+            margin-left: 10px;
+        }
+        
+        .status-pending {
+            background: #ffeaa7;
+            color: #856404;
+        }
+        
+        .status-sending {
+            background: #a29bfe;
+            color: white;
+        }
+        
+        .retry-button {
+            background-color: #f39c12;
+            margin-top: 10px;
+        }
+        
+        .retry-button:hover {
+            background-color: #e67e22;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-title">
+        <h1>Template Form Generator</h1>
+        <p>Create templates, fill data, and send to Telegram</p>
+    </div>
+    
+    <div class="container">
+        <div class="left-column">
+            <div class="panel">
+                <h2><span class="icon">📋</span> Template Management</h2>
+                
+                <div class="template-controls">
+                    <select id="templateSelect">
+                        <option value="">-- Select Template --</option>
+                    </select>
+                    <button id="deleteTemplate" class="delete"><span class="icon">🗑️</span> Delete</button>
+                </div>
+                
+                <div id="templatePreview" class="template-preview">
+                    Select a template to preview
+                </div>
+                
+                <div class="template-form">
+                    <h3><span class="icon">🆕</span> Create New Template</h3>
+                    <textarea id="newTemplateText" placeholder="Enter your template here. Use (1), (2), etc. as placeholders. For example:
+
+(Sales)
+
+(1)(Name:)         	 	/
+(2)(number:)      		/
+(3)(product name , Q:) 	/
+(4)(D&C sales tk:)   	/
+(5)(address)            /
+(6)(sales tk + DC )     /"></textarea>
+                    <input type="text" id="newTemplateName" placeholder="Template Name (e.g., Sales, Invoice, etc.)">
+                    <button id="saveTemplate"><span class="icon">💾</span> Save Template</button>
+                </div>
+            </div>
+            
+            <div class="panel">
+                <h2><span class="icon">📝</span> Input Fields</h2>
+                <div id="inputFields" class="input-fields">
+                    <!-- Input fields will be generated here -->
+                </div>
+            </div>
+        </div>
+        
+        <div class="right-column">
+            <div class="panel">
+                <h2><span class="icon">📄</span> Generated Output</h2>
+                <div id="outputBox" class="output-box">
+                    Fill the input fields to generate output
+                </div>
+                <div class="output-controls">
+                    <button id="copyButton" class="copy"><span class="icon">📋</span> Copy to Clipboard</button>
+                    <button id="telegramButton" class="telegram"><span class="icon">📤</span> Send to Telegram</button>
+                    <button id="shareButton" class="telegram"><span class="icon">🔗</span> Share via Telegram</button>
+                </div>
+
+                <!-- NEW OFFLINE QUEUE SECTION -->
+                <div id="offlineQueue" class="offline-queue" style="display: none;">
+                    <h4><span class="icon">⏳</span> Pending Messages (Offline)</h4>
+                    <div id="queueList"></div>
+                    <button id="retryQueue" class="retry-button"><span class="icon">🔄</span> Send All Pending Messages</button>
+                </div>
+            </div>
+            
+            <div class="panel">
+                <div class="telegram-config">
+                    <h3><span class="icon">🤖</span> Telegram Configuration</h3>
+                    <div class="input-group">
+                        <label for="botToken">Bot Token</label>
+                        <input type="text" id="botToken" value="8595550260:AAGy1e0x2rFMnMuY7zJEvdt8YFlmXgqnrIE" placeholder="Enter your Telegram bot token">
+                    </div>
+                    <div class="input-group">
+                        <label for="chatId">Chat ID (User or Group)</label>
+                        <input type="text" id="chatId" placeholder="Enter your Chat ID or Group ID">
+                    </div>
+                    
+                    <div class="instructions">
+                        <h4>How to send to GROUP:</h4>
+                        <ol>
+                            <li><strong>Make bot admin</strong> in your group</li>
+                            <li>Get <strong>Group Chat ID</strong> (negative number)</li>
+                            <li>Use "Send to Telegram" button</li>
+                        </ol>
+                        
+                        <h4>How to get Group Chat ID:</h4>
+                        <ol>
+                            <li>Add @RawDataBot to your group</li>
+                            <li>Send any message in group</li>
+                            <li>@RawDataBot will reply with Group ID</li>
+                            <li>OR visit: <code>https://api.telegram.org/botYOUR_TOKEN/getUpdates</code></li>
+                        </ol>
+                        
+                        <a href="https://t.me/Aravelentrybot" target="_blank" class="telegram-link">Open Your Bot</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="notification" class="notification">Message copied to clipboard!</div>
+
+    <script>
+        // Template storage - now using localStorage for unlimited templates
+        let templates = JSON.parse(localStorage.getItem('templates')) || {
+            "Sales": `(Sales)
+
+(1)(Name:)         	 	/
+(2)(number:)      		/
+(3)(product name , Q:) 	/
+(4)(D&C sales tk:)   	/
+(5)(address)            /
+(6)(sales tk + DC )     /`,
+            
+            "Other income": `(Other income)
+
+(1)(Name:)       	/
+(2)(Tk:)          	/`,
+            
+            "Purchase": `(Purchase)
+
+(1)(Name ,Q:)          /
+(2)(tk:)               /`
+        };
+
+        // NEW: Offline message queue
+        let messageQueue = JSON.parse(localStorage.getItem('telegramQueue')) || [];
+
+        // Save templates to localStorage
+        function saveTemplates() {
+            localStorage.setItem('templates', JSON.stringify(templates));
+        }
+
+        // NEW: Save queue to localStorage
+        function saveQueue() {
+            localStorage.setItem('telegramQueue', JSON.stringify(messageQueue));
+        }
+
+        // DOM elements
+        const templateSelect = document.getElementById('templateSelect');
+        const deleteTemplateBtn = document.getElementById('deleteTemplate');
+        const templatePreview = document.getElementById('templatePreview');
+        const inputFields = document.getElementById('inputFields');
+        const outputBox = document.getElementById('outputBox');
+        const copyButton = document.getElementById('copyButton');
+        const telegramButton = document.getElementById('telegramButton');
+        const shareButton = document.getElementById('shareButton');
+        const saveTemplateBtn = document.getElementById('saveTemplate');
+        const newTemplateText = document.getElementById('newTemplateText');
+        const newTemplateName = document.getElementById('newTemplateName');
+        const botToken = document.getElementById('botToken');
+        const chatId = document.getElementById('chatId');
+        const notification = document.getElementById('notification');
+
+        // NEW: Queue DOM elements
+        const offlineQueue = document.getElementById('offlineQueue');
+        const queueList = document.getElementById('queueList');
+        const retryQueueBtn = document.getElementById('retryQueue');
+
+        // Initialize the app
+        function init() {
+            // Populate template select
+            updateTemplateSelect();
+            
+            // Set up event listeners
+            templateSelect.addEventListener('change', handleTemplateSelect);
+            deleteTemplateBtn.addEventListener('click', deleteTemplate);
+            copyButton.addEventListener('click', copyToClipboard);
+            telegramButton.addEventListener('click', sendToTelegram);
+            shareButton.addEventListener('click', shareViaTelegram);
+            saveTemplateBtn.addEventListener('click', saveNewTemplate);
+            
+            // NEW: Queue event listener
+            retryQueueBtn.addEventListener('click', processQueue);
+            
+            // Load default template if available
+            if (templateSelect.options.length > 1) {
+                templateSelect.selectedIndex = 1;
+                handleTemplateSelect();
+            }
+            
+            // Load saved Telegram configuration
+            loadTelegramConfig();
+            
+            // NEW: Check and update queue display
+            updateQueueDisplay();
+            
+            // NEW: Check if online and process queue
+            if (navigator.onLine && messageQueue.length > 0) {
+                processQueue();
+            }
+            
+            // NEW: Listen for online/offline events
+            window.addEventListener('online', function() {
+                showNotification('Internet connection restored');
+                if (messageQueue.length > 0) {
+                    processQueue();
+                }
+            });
+            
+            window.addEventListener('offline', function() {
+                showNotification('You are currently offline', true);
+            });
+        }
+
+        // Update template select dropdown
+        function updateTemplateSelect() {
+            while (templateSelect.options.length > 1) {
+                templateSelect.remove(1);
+            }
+            
+            for (const name in templates) {
+                const option = document.createElement('option');
+                option.value = name;
+                option.textContent = name;
+                templateSelect.appendChild(option);
+            }
+        }
+
+        // Handle template selection
+        function handleTemplateSelect() {
+            const selectedTemplate = templateSelect.value;
+            
+            if (selectedTemplate && templates[selectedTemplate]) {
+                templatePreview.textContent = templates[selectedTemplate];
+                generateInputFields(templates[selectedTemplate]);
+                outputBox.textContent = "Fill the input fields to generate output";
+            } else {
+                templatePreview.textContent = "Select a template to preview";
+                inputFields.innerHTML = "";
+            }
+        }
+
+        // Generate input fields based on template with demo hints
+        function generateInputFields(template) {
+            inputFields.innerHTML = "";
+            
+            const lines = template.split('\n');
+            const placeholders = [];
+            
+            // Find all placeholders and their corresponding demo text
+            for (const line of lines) {
+                const placeholderMatch = line.match(/\((\d+)\)/);
+                if (placeholderMatch) {
+                    const placeholderNumber = parseInt(placeholderMatch[1]);
+                    const demoMatch = line.match(/\((\d+)\)\((.*?)\)/);
+                    if (demoMatch) {
+                        placeholders[placeholderNumber] = demoMatch[2];
+                    }
+                }
+            }
+            
+            // Create input fields
+            for (let i = 1; i <= 10; i++) {
+                const inputGroup = document.createElement('div');
+                inputGroup.className = 'input-group';
+                
+                const label = document.createElement('label');
+                label.textContent = `Box ${i}`;
+                label.htmlFor = `input${i}`;
+                
+                const input = document.createElement('input');
+                input.type = 'text';
+                input.id = `input${i}`;
+                
+                // Set placeholder with demo hint
+                if (placeholders[i]) {
+                    input.placeholder = `Enter ${placeholders[i]}`;
+                } else {
+                    input.placeholder = `Enter data for field ${i}`;
+                }
+                
+                if (!placeholders[i]) {
+                    inputGroup.classList.add('hidden');
+                }
+                
+                inputGroup.appendChild(label);
+                inputGroup.appendChild(input);
+                inputFields.appendChild(inputGroup);
+                
+                input.addEventListener('input', updateOutput);
+            }
+        }
+
+        // Update output based on input fields
+        function updateOutput() {
+            const selectedTemplate = templateSelect.value;
+            
+            if (!selectedTemplate || !templates[selectedTemplate]) {
+                return;
+            }
+            
+            let output = templates[selectedTemplate];
+            
+            for (let i = 1; i <= 10; i++) {
+                const input = document.getElementById(`input${i}`);
+                if (input && !input.parentElement.classList.contains('hidden')) {
+                    const placeholder = `(${i})`;
+                    const value = input.value || '';
+                    
+                    const placeholderIndex = output.indexOf(placeholder);
+                    
+                    if (placeholderIndex !== -1) {
+                        const insertPosition = placeholderIndex + placeholder.length;
+                        output = output.substring(0, insertPosition) + ' ' + value + output.substring(insertPosition);
+                    }
+                }
+            }
+            
+            outputBox.textContent = output;
+        }
+
+        // Delete selected template
+        function deleteTemplate() {
+            const selectedTemplate = templateSelect.value;
+            
+            if (selectedTemplate && confirm(`Are you sure you want to delete the "${selectedTemplate}" template?`)) {
+                delete templates[selectedTemplate];
+                saveTemplates(); // Save changes to localStorage
+                updateTemplateSelect();
+                templatePreview.textContent = "Select a template to preview";
+                inputFields.innerHTML = "";
+                outputBox.textContent = "Fill the input fields to generate output";
+                showNotification(`Template "${selectedTemplate}" deleted successfully!`);
+            }
+        }
+
+        // Copy output to clipboard
+        function copyToClipboard() {
+            const outputText = outputBox.textContent;
+            
+            navigator.clipboard.writeText(outputText).then(() => {
+                showNotification('Output copied to clipboard!');
+            }).catch(err => {
+                console.error('Failed to copy: ', err);
+                const textArea = document.createElement('textarea');
+                textArea.value = outputText;
+                document.body.appendChild(textArea);
+                textArea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textArea);
+                showNotification('Output copied to clipboard!');
+            });
+        }
+
+        // Send to Telegram via API
+        function sendToTelegram() {
+            const outputText = outputBox.textContent;
+            const token = botToken.value.trim();
+            const chat = chatId.value.trim();
+            
+            if (!token || !chat) {
+                showNotification('Please enter both Bot Token and Chat ID', true);
+                return;
+            }
+            
+            if (!outputText || outputText === "Fill the input fields to generate output") {
+                showNotification('Please fill in the form first', true);
+                return;
+            }
+            
+            saveTelegramConfig();
+            
+            // NEW: Check if offline
+            if (!navigator.onLine) {
+                // Add to offline queue
+                const queueItem = {
+                    id: Date.now(),
+                    text: outputText,
+                    token: token,
+                    chatId: chat,
+                    timestamp: new Date().toLocaleString(),
+                    status: 'pending'
+                };
+                
+                messageQueue.push(queueItem);
+                saveQueue();
+                updateQueueDisplay();
+                
+                showNotification('📱 Message queued (offline). Will send when internet returns.', false);
+                return;
+            }
+            
+            // If online, send immediately
+            telegramButton.innerHTML = '<span class="icon">⏳</span> Sending...';
+            telegramButton.disabled = true;
+            
+            const url = `https://api.telegram.org/bot${token}/sendMessage`;
+            const data = {
+                chat_id: chat,
+                text: outputText
+            };
+            
+            fetch(url, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(data)
+            })
+            .then(response => response.json())
+            .then(result => {
+                if (result.ok) {
+                    showNotification('Message sent to Telegram successfully!');
+                } else {
+                    showNotification(`Failed to send: ${result.description}`, true);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showNotification('Failed to send message. Check your connection and settings.', true);
+            })
+            .finally(() => {
+                telegramButton.innerHTML = '<span class="icon">📤</span> Send to Telegram';
+                telegramButton.disabled = false;
+            });
+        }
+
+        // Share via Telegram share link
+        function shareViaTelegram() {
+            const outputText = outputBox.textContent;
+            
+            if (!outputText || outputText === "Fill the input fields to generate output") {
+                showNotification('Please fill in the form first', true);
+                return;
+            }
+            
+            const encodedText = encodeURIComponent(outputText);
+            const telegramUrl = `https://t.me/share/url?url=&text=${encodedText}`;
+            
+            window.open(telegramUrl, '_blank');
+            showNotification('Opening Telegram to share message...');
+        }
+
+        // Save new template
+        function saveNewTemplate() {
+            const name = newTemplateName.value.trim();
+            const text = newTemplateText.value.trim();
+            
+            if (!name) {
+                showNotification('Please enter a template name', true);
+                return;
+            }
+            
+            if (!text) {
+                showNotification('Please enter template text', true);
+                return;
+            }
+            
+            if (templates[name]) {
+                if (!confirm(`A template named "${name}" already exists. Do you want to replace it?`)) {
+                    return;
+                }
+            }
+            
+            templates[name] = text;
+            saveTemplates(); // Save changes to localStorage
+            updateTemplateSelect();
+            templateSelect.value = name;
+            handleTemplateSelect();
+            
+            newTemplateName.value = '';
+            newTemplateText.value = '';
+            
+            showNotification(`Template "${name}" saved successfully!`);
+        }
+
+        // Save Telegram configuration
+        function saveTelegramConfig() {
+            const config = {
+                token: botToken.value.trim(),
+                chatId: chatId.value.trim()
+            };
+            localStorage.setItem('telegramConfig', JSON.stringify(config));
+        }
+
+        // Load Telegram configuration
+        function loadTelegramConfig() {
+            const savedConfig = localStorage.getItem('telegramConfig');
+            if (savedConfig) {
+                const config = JSON.parse(savedConfig);
+                botToken.value = config.token || '8595550260:AAGy1e0x2rFMnMuY7zJEvdt8YFlmXgqnrIE';
+                chatId.value = config.chatId || '';
+            }
+        }
+
+        // Show notification
+        function showNotification(message, isError = false) {
+            notification.textContent = message;
+            notification.classList.toggle('error', isError);
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        // NEW: Update queue display
+        function updateQueueDisplay() {
+            if (messageQueue.length === 0) {
+                offlineQueue.style.display = 'none';
+                return;
+            }
+            
+            offlineQueue.style.display = 'block';
+            queueList.innerHTML = '';
+            
+            messageQueue.forEach((item, index) => {
+                const queueItem = document.createElement('div');
+                queueItem.className = 'queue-item';
+                
+                const text = document.createElement('div');
+                text.className = 'queue-text';
+                text.textContent = `#${index + 1}: ${item.text.substring(0, 50)}...`;
+                text.title = item.text;
+                
+                const status = document.createElement('div');
+                status.className = `queue-status status-${item.status}`;
+                status.textContent = item.status === 'sending' ? 'Sending...' : 'Pending';
+                
+                queueItem.appendChild(text);
+                queueItem.appendChild(status);
+                queueList.appendChild(queueItem);
+            });
+        }
+
+        // NEW: Process offline queue
+        function processQueue() {
+            if (messageQueue.length === 0) {
+                showNotification('No pending messages to send');
+                return;
+            }
+            
+            if (!navigator.onLine) {
+                showNotification('You are offline. Please check your internet connection.', true);
+                return;
+            }
+            
+            showNotification(`🔄 Sending ${messageQueue.length} pending messages...`);
+            retryQueueBtn.innerHTML = '<span class="icon">⏳</span> Sending...';
+            retryQueueBtn.disabled = true;
+            
+            let sentCount = 0;
+            let failedCount = 0;
+            
+            const processNext = () => {
+                if (messageQueue.length === 0) {
+                    retryQueueBtn.innerHTML = '<span class="icon">🔄</span> Send All Pending Messages';
+                    retryQueueBtn.disabled = false;
+                    updateQueueDisplay();
+                    
+                    if (failedCount === 0) {
+                        showNotification(`✅ All ${sentCount} messages sent successfully!`);
+                    } else {
+                        showNotification(`Sent ${sentCount} messages, ${failedCount} failed`, true);
+                    }
+                    return;
+                }
+                
+                const item = messageQueue[0];
+                item.status = 'sending';
+                updateQueueDisplay();
+                
+                const url = `https://api.telegram.org/bot${item.token}/sendMessage`;
+                const data = {
+                    chat_id: item.chatId,
+                    text: item.text
+                };
+                
+                fetch(url, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(data)
+                })
+                .then(response => response.json())
+                .then(result => {
+                    if (result.ok) {
+                        // Remove successfully sent message
+                        messageQueue.shift();
+                        saveQueue();
+                        sentCount++;
+                    } else {
+                        throw new Error(result.description || 'Failed to send message');
+                    }
+                })
+                .catch(error => {
+                    console.error('Failed to send queued message:', error);
+                    item.status = 'pending';
+                    failedCount++;
+                    // Don't remove failed messages, they'll retry next time
+                })
+                .finally(() => {
+                    // Process next message after a short delay
+                    setTimeout(processNext, 1000);
+                });
+            };
+            
+            processNext();
+        }
+
+        // Initialize the app
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
